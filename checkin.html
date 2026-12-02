@@ -1,0 +1,228 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex, nofollow">
+  <title>Guest Check-in (Staff)</title>
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      font: 16px/1.5 Arial, sans-serif;
+      background: #1f2a24;
+      color: #fff;
+    }
+    .app { max-width: 480px; margin: 0 auto; padding: 16px; }
+    h1 { font-size: 1.3rem; margin: 8px 0 4px; text-align: center; }
+    .sub { text-align: center; color: #b9c7bf; font-size: .9rem; margin-bottom: 16px; }
+    .card { background: #2d3b33; border-radius: 12px; padding: 18px; }
+    input[type=password], input[type=text] {
+      width: 100%; padding: 14px; font-size: 1.1rem;
+      border: 0; border-radius: 8px; margin-bottom: 12px;
+    }
+    button {
+      width: 100%; padding: 15px; font-size: 1.1rem; font-weight: bold;
+      border: 0; border-radius: 8px; cursor: pointer;
+      background: #d9b97a; color: #1f2a24;
+    }
+    button.secondary { background: #4a5c51; color: #fff; margin-top: 10px; }
+    .hidden { display: none !important; }
+    #reader { width: 100%; border-radius: 12px; overflow: hidden; background: #000; min-height: 260px; }
+    .stats { text-align: center; margin: 12px 0; color: #d9e3dc; }
+    .msg { text-align: center; margin: 10px 0; color: #ffd9a0; min-height: 22px; }
+
+    #result { border-radius: 14px; padding: 24px 18px; text-align: center; margin-bottom: 14px; }
+    #result.ok { background: #1e8e3e; }
+    #result.already { background: #d32f2f; }
+    #result.invalid { background: #b26a00; }
+    .big { font-size: 1.7rem; font-weight: bold; letter-spacing: .04em; margin-bottom: 10px; }
+    .name { font-size: 1.6rem; margin: 8px 0; word-break: break-word; }
+    .line { font-size: 1.05rem; margin: 4px 0; }
+    .warn { margin-top: 10px; background: rgba(0,0,0,.25); padding: 8px; border-radius: 8px; }
+  </style>
+</head>
+<body>
+<div class="app">
+  <h1>Guest Check-in</h1>
+  <div class="sub">For event staff only</div>
+
+  <!-- LOGIN -->
+  <div id="loginView" class="card">
+    <label for="pin">Staff PIN</label>
+    <input id="pin" type="password" inputmode="text" autocomplete="off" placeholder="Enter PIN">
+    <button id="loginBtn" type="button">Start</button>
+    <div id="loginMsg" class="msg"></div>
+  </div>
+
+  <!-- SCANNER -->
+  <div id="scanView" class="hidden">
+    <div id="stats" class="stats"></div>
+
+    <div id="result" class="hidden"></div>
+    <button id="nextBtn" class="hidden" type="button">Scan next guest</button>
+
+    <div id="scanArea">
+      <div id="reader"></div>
+      <div id="scanMsg" class="msg">Point the camera at the guest's QR code</div>
+
+      <div class="card" style="margin-top:12px;">
+        <label for="manualCode">Camera not working? Type the RSVP code:</label>
+        <input id="manualCode" type="text" autocomplete="off" placeholder="RSVP code">
+        <button id="manualBtn" class="secondary" type="button" style="margin-top:0;">Check in with code</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/html5-qrcode/2.3.8/html5-qrcode.min.js"></script>
+<script>
+  // Same Google Apps Script web app URL that is in your index.html
+  const API_URL = "https://script.google.com/macros/s/AKfycbySvfIpsVyNYzOUSPZMOU57rjqK6v7xtt73LIlLgr51u5AEW34UIe8-6swlqKpqiiSb/exec";
+
+  let pin = "";
+  let scanner = null;
+  let busy = false;
+
+  const $ = id => document.getElementById(id);
+
+  function esc(text) {
+    const d = document.createElement("div");
+    d.textContent = text == null ? "" : String(text);
+    return d.innerHTML;
+  }
+
+  async function callApi(action, code) {
+    const url = API_URL + "?action=" + encodeURIComponent(action) +
+      "&pin=" + encodeURIComponent(pin) +
+      (code ? "&code=" + encodeURIComponent(code) : "");
+    const res = await fetch(url);
+    return await res.json();
+  }
+
+  function showStats(stats) {
+    if (stats) {
+      $("stats").textContent = "Checked in: " + stats.checkedInCount + " of " + stats.totalCount + " RSVPs";
+    }
+  }
+
+  /* ---- login ---- */
+  async function login() {
+    pin = $("pin").value.trim();
+    if (!pin) return;
+    $("loginMsg").textContent = "Checking...";
+    try {
+      const r = await callApi("verify");
+      if (r.status === "PIN_OK") {
+        try { sessionStorage.setItem("staffPin", pin); } catch (e) {}
+        $("loginView").classList.add("hidden");
+        $("scanView").classList.remove("hidden");
+        showStats(r.stats);
+        startScanner();
+      } else {
+        $("loginMsg").textContent = "Wrong PIN. Try again.";
+      }
+    } catch (err) {
+      $("loginMsg").textContent = "Could not connect. Check the internet and try again.";
+    }
+  }
+
+  /* ---- scanner ---- */
+  function startScanner() {
+    if (typeof Html5Qrcode === "undefined") {
+      $("scanMsg").textContent = "Scanner could not load. Use the manual code box below.";
+      return;
+    }
+    scanner = new Html5Qrcode("reader");
+    scanner.start(
+      { facingMode: "environment" },
+      { fps: 10, qrbox: { width: 240, height: 240 } },
+      onScanSuccess,
+      () => {}
+    ).catch(() => {
+      $("scanMsg").textContent = "Camera blocked. Allow camera access in the browser, or use the manual code box.";
+    });
+  }
+
+  async function onScanSuccess(text) {
+    if (busy) return;
+    busy = true;
+    await processCode(String(text).trim());
+  }
+
+  async function processCode(code) {
+    if (!code) { busy = false; return; }
+    $("scanMsg").textContent = "Checking...";
+    try {
+      const r = await callApi("checkin", code);
+      showResult(r);
+    } catch (err) {
+      showBox("invalid", "<div class='big'>NO CONNECTION</div><div class='line'>Could not reach the guest list. Check the internet and scan again.</div>");
+    }
+  }
+
+  function guestLines(g) {
+    let html = "<div class='name'>" + esc(g.name) + "</div>";
+    if (g.guests) html += "<div class='line'>Guests: <b>" + esc(g.guests) + "</b></div>";
+    if (g.phone) html += "<div class='line'>Phone: " + esc(g.phone) + "</div>";
+    return html;
+  }
+
+  function showResult(r) {
+    showStats(r.stats);
+    if (r.status === "OK") {
+      let html = "<div class='big'>✔ CHECKED IN</div>" + guestLines(r.guest);
+      if (/regret|declin/i.test(r.guest.attendance)) {
+        html += "<div class='warn'>Note: this guest replied \"" + esc(r.guest.attendance) + "\"</div>";
+      }
+      showBox("ok", html);
+    } else if (r.status === "ALREADY") {
+      if (navigator.vibrate) navigator.vibrate([200, 100, 200]);
+      showBox("already",
+        "<div class='big'>ALREADY JOINED</div>" + guestLines(r.guest) +
+        (r.guest.checkedInTime ? "<div class='line'>Checked in at " + esc(r.guest.checkedInTime) + "</div>" : ""));
+    } else if (r.status === "NOT_FOUND") {
+      showBox("invalid", "<div class='big'>INVALID QR CODE</div><div class='line'>This code is not in the guest list.</div>");
+    } else if (r.status === "BAD_PIN") {
+      showBox("invalid", "<div class='big'>PIN NOT ACCEPTED</div><div class='line'>Reload this page and enter the PIN again.</div>");
+    } else {
+      showBox("invalid", "<div class='big'>ERROR</div><div class='line'>" + esc(r.message || "Please try again.") + "</div>");
+    }
+  }
+
+  function showBox(kind, html) {
+    const box = $("result");
+    box.className = kind;
+    box.innerHTML = html;
+    $("nextBtn").classList.remove("hidden");
+    $("scanArea").classList.add("hidden");
+    if (scanner && scanner.getState && scanner.getState() === 2) { try { scanner.pause(true); } catch (e) {} }
+  }
+
+  function scanNext() {
+    $("result").className = "hidden";
+    $("nextBtn").classList.add("hidden");
+    $("scanArea").classList.remove("hidden");
+    $("manualCode").value = "";
+    $("scanMsg").textContent = "Point the camera at the guest's QR code";
+    if (scanner && scanner.getState && scanner.getState() === 3) { try { scanner.resume(); } catch (e) {} }
+    busy = false;
+  }
+
+  $("loginBtn").addEventListener("click", login);
+  $("pin").addEventListener("keydown", e => { if (e.key === "Enter") login(); });
+  $("nextBtn").addEventListener("click", scanNext);
+  $("manualBtn").addEventListener("click", () => {
+    if (busy) return;
+    busy = true;
+    processCode($("manualCode").value.trim());
+  });
+
+  try {
+    const saved = sessionStorage.getItem("staffPin");
+    if (saved) { $("pin").value = saved; login(); }
+  } catch (e) {}
+</script>
+</body>
+</html>
