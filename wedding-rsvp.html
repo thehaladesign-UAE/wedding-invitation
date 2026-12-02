@@ -1,0 +1,1312 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Wedding RSVP</title>
+  <style>
+    :root {
+  --ink: #29372f;
+  --green: #536c5d;
+  --rose: #cf9f98;
+  --cream: #f8f6f0;
+
+  --radial-center: #fffaf5;
+  --radial-edge: #f8e3de;
+}
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      color: var(--ink);
+      background: var(--cream);
+      font: 16px/1.6 Arial, sans-serif;
+    }
+    header {
+      min-height: 85vh;
+      display: grid;
+      place-items: center;
+      padding: 48px 20px;
+      text-align: center;
+      background: radial-gradient(ellipse, white, var(--cream) 75%);
+    }
+    .hero { max-width: 700px; }
+    .eyebrow {
+      color: var(--green);
+      font-size: .75rem;
+      font-weight: bold;
+      letter-spacing: .2em;
+      text-transform: uppercase;
+    }
+    h1, h2, h3 { font-family: Georgia, serif; font-weight: normal; }
+    h1 { font-size: clamp(3rem, 10vw, 6rem); line-height: 1; margin: 20px 0; }
+    h1 span { display: block; color: var(--rose); font-style: italic; font-size: .65em; }
+    .date {
+      white-space: pre-line;
+line-height: 3.2;
+font-size: clamp(0.68rem, 2.3vw, 0.9rem);
+    }
+    .button {
+      display: inline-block;
+      padding: 13px 22px;
+      border: 0;
+      border-radius: 3px;
+      color: white;
+      background: var(--green);
+      font-weight: bold;
+      text-decoration: none;
+      cursor: pointer;
+    }
+    section { padding: 68px 20px; }
+    .details { background: white; text-align: center; }
+    .wrap { max-width: 850px; margin: auto; }
+    .cards {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      border-block: 1px solid #e5e1d8;
+    }
+    .card { padding: 24px 14px; }
+    .card + .card { border-left: 1px solid #e5e1d8; }
+    .card p { color: #66736b; margin: 4px; }
+    .rsvp { background: #f8f5ef; }
+    form {
+      max-width: 650px;
+      margin: auto;
+      padding: clamp(22px, 5vw, 44px);
+      background: white;
+    }
+    .heading { text-align: center; margin-bottom: 30px; }
+    .fields { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+    label { display: block; margin-bottom: 6px; font-size: .85rem; font-weight: bold; }
+    input, select, textarea {
+      width: 100%;
+      padding: 12px;
+      border: 1px solid #d9d8d1;
+      border-radius: 2px;
+      font: inherit;
+    }
+    textarea { min-height: 90px; }
+    .full { grid-column: 1 / -1; }
+    .submit { margin-top: 22px; text-align: center; }
+    .status { min-height: 25px; color: var(--green); }
+    footer { padding: 30px; text-align: center; color: #66736b; }
+    @media (max-width: 620px) {
+      .cards { grid-template-columns: 1fr; }
+      .card + .card { border-left: 0; border-top: 1px solid #e5e1d8; }
+      .fields { grid-template-columns: 1fr; }
+      .full { grid-column: auto; }
+    }
+.hero-image {
+  width: clamp(250px, 42vw, 540px);
+  max-width: 90%;
+  height: auto;
+  display: block;
+  margin: 0 auto 20px;
+}  
+.bismillah-translation {
+  width: min(100%, 500px);
+  margin: 10px auto 20px;
+  color: var(--sage);
+  text-align: center;
+  font-size: clamp(0.66rem, 2.4vw, 0.9rem);
+  line-height: 1.7;
+  letter-spacing: clamp(0.02em, 0.35vw, 0.08em);
+}
+
+.bismillah-translation span {
+  display: block;
+}
+.rsvp-divider {
+  --line-thickness: 2px;
+  --line-color: #a58b6e;
+
+  width: min(80vw, 700px);
+  height: var(--line-thickness);
+  margin: 18px auto 22px;
+  background: linear-gradient(
+    to right,
+    transparent 0%,
+    var(--line-color) 10%,
+    var(--line-color) 90%,
+    transparent 100%
+  );
+}
+
+.rsvp-divider::before,
+.rsvp-divider::after {
+  content: none;
+}
+.names-divider {
+  --line-thickness: 2px;
+  --line-color: #a58b6e;
+
+  width: clamp(120px, 40vw, 320px);
+  height: var(--line-thickness);
+  margin: clamp(40px, 6vw, 60px) auto 20px;
+  background: linear-gradient(
+    to right,
+    transparent 0%,
+    var(--line-color) 10%,
+    var(--line-color) 90%,
+    transparent 100%
+  );
+}
+.insha-image {
+  width: clamp(100px, 28vw, 190px);
+  max-width: 90%;
+  height: auto;
+  display: block;
+  margin: 8px auto 0;
+}
+
+.insha-words {
+  text-align: center;
+  font-size: clamp(0.8rem, 2.5vw, 1rem);
+  margin: clamp(8px, 2vw, 16px) auto 20px;
+}
+.hero {
+  transform: translateY(clamp(12px, 4vh, 40px));
+}
+.date::first-line {
+  font-size: clamp(1.1rem, 4vw, 1.5rem);
+}
+.date-line {
+  display: block;
+}
+
+.date-line:first-child,
+.date-line:nth-child(2) {
+  font-size: clamp(1.2rem, 2.7vw, 1.8rem);
+}
+.date-line:last-child {
+  font-size: clamp(1.7rem, 4vw, 2.1rem);
+}
+.date-line:last-child {
+  position: relative;
+  top: clamp(-10px, -1vw, -4px);
+}
+.date-line:nth-child(2) {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: clamp(8px, 2vw, 18px);
+}
+
+.date-line:nth-child(2)::before,
+.date-line:nth-child(2)::after {
+  content: "";
+  width: clamp(24px, 10vw, 80px);
+  height: 1px;
+  flex: 0 1 auto;
+}
+
+.date-line:nth-child(2)::before {
+  background: linear-gradient(to right, transparent, #a58b6e);
+}
+
+.date-line:nth-child(2)::after {
+  background: linear-gradient(to left, transparent, #a58b6e);
+}
+.day-arrived {
+  padding: clamp(32px, 7vw, 64px) 20px;
+  text-align: center;
+  background: #f8f6f0;
+}
+
+.day-arrived p {
+  margin: 0;
+  color: var(--green);
+  font-family: Georgia, serif;
+  font-size: clamp(1rem, 3vw, 1.5rem);
+  letter-spacing: clamp(0.1em, 0.7vw, 0.25em);
+  line-height: 1.4;
+}
+.family-message {
+  padding: clamp(20px, 7vw, 60px) 5px;
+  background: transparent;
+  text-align: center;
+}
+
+.family-message-inner {
+  max-width: 760px;
+  margin: 0 auto;
+}
+
+.family-message .eyebrow {
+  margin-bottom: 16px;
+  font-size: clamp(0.7rem, 2vw, 0.82rem);
+  letter-spacing: clamp(0.12em, 0.6vw, 0.2em);
+}
+
+.family-message-text {
+  margin: 0;
+  color: var(--ink);
+  font-family: Georgia, serif;
+  font-size: clamp(1rem, 5vw, 1.8rem);
+  line-height: 1.7;
+}
+.family-message p.family-message-text {
+  font-size: 13.7px !important;
+  color: var(--ink) !important;
+}
+.wedding-day-section {
+  padding: clamp(32px, 6vw, 64px) 25px;
+}
+
+.wedding-day-box {
+  max-width: 750px;
+  margin: 0 auto;
+  padding: clamp(20px, 5vw, 48px);
+  border: 1px solid #e3d7c7;
+  background: rgba(255, 255, 255, 0.45);
+  text-align: center;
+}
+
+.wedding-day-title {
+  margin: 0 0 18px;
+  font-family: Georgia, serif;
+  font-size: clamp(1rem, 3vw, 1.5rem);
+}
+
+.wedding-day-info {
+  display: grid;
+  gap: 4px;
+  margin-top: 20px;
+  font-size: clamp(0.95rem, 2vw, 1.1rem);
+  line-height: 1.3;
+}
+
+.wedding-day-info p {
+  margin: 0;
+}
+.wedding-day-image {
+  display: block;
+  width: clamp(50px, 11vw, 80px);
+height: clamp(45px, 9vw, 80px);
+  max-width: 100%;
+  object-fit: contain;
+  margin: 0 auto 18px;
+}
+.rsvp-divider {
+  width: min(60vw, 200px);
+}
+
+@media (max-width: 600px) {
+  .rsvp-divider {
+    width: min(70vw, 100px);
+  }
+}
+.wedding-day-date .date-line:nth-child(2)::before,
+.wedding-day-date .date-line:nth-child(2)::after {
+  content: none;
+  display: none;
+}
+.wedding-day-date .date-line {
+  line-height: .01;
+}
+.wedding-day-date .date-line:nth-child(1) {
+  font-size: 1.3rem;
+}
+
+@media (max-width: 600px) {
+  .wedding-day-date .date-line:nth-child(1) {
+    font-size: 1rem;
+  }
+}
+.wedding-day-date .date-small {
+  font-size: 1.1rem;
+}
+
+@media (max-width: 600px) {
+  .wedding-day-date .date-small {
+    font-size: 0.9rem;
+  }
+}
+.wedding-day-date .date-line:nth-child(3) {
+  font-size: 1.3rem;
+}
+
+@media (max-width: 600px) {
+  .wedding-day-date .date-line:nth-child(3) {
+    font-size: 1rem;
+  }
+}
+.map-section {
+  padding: clamp(32px, 6vw, 64px) 30px;
+  text-align: center;
+}
+
+.map-inner {
+  max-width: 760px;
+  margin: 0 auto;
+}
+
+.map-title {
+  margin: 0 0 20px;
+  font-family: Georgia, serif;
+  font-size: clamp(1rem, 3vw, 1.5rem);
+}
+
+.map-frame {
+  width: 100%;
+  height: clamp(220px, 55vw, 380px);
+}
+
+.map-frame iframe {
+  display: block;
+  width: 100%;
+  height: 100%;
+  border: 0;
+}
+.join-us-section {
+  padding: clamp(36px, 6vw, 64px) 20px;
+  text-align: center;
+}
+
+.join-us-inner {
+  max-width: 760px;
+  margin: 0 auto;
+}
+
+.join-us-title {
+  margin: 0 0 20px;
+  font-family: Georgia, serif;
+  font-size: clamp(1.2rem, 3.5vw, 2rem);
+  line-height: 1.2;
+}
+.join-us-section .join-us-message {
+  margin: 0 0 20px;
+  font-size: 20px !important; /* Desktop: change this value */
+  line-height: 1.6;
+}
+
+@media (max-width: 600px) {
+  .join-us-section .join-us-message {
+    font-size: 13.5px !important; /* Mobile: change this value */
+  }
+}
+.closing-art-section {
+  padding: clamp(24px, 5vw, 48px) 20px;
+  text-align: center;
+}
+
+.closing-art-image {
+  display: block;
+  width: min(60vw, 340px);
+  height: auto;
+  max-width: 100%;
+  margin: 0 auto;
+}
+
+@media (max-width: 600px) {
+  .closing-art-image {
+    width: 82vw;
+    max-width: 210px;
+  }
+}
+.closing-art-section .closing-art-text {
+  max-width: 700px;
+  margin: 16px auto 0;
+  font-family: Georgia, serif;
+  font-size: .9rem;
+  line-height: 1.6;
+  color: var(--ink);
+}
+
+@media (max-width: 600px) {
+  .closing-art-section .closing-art-text {
+    font-size: .68rem;
+  }
+}
+/* Embossed effect shared by Section 3 and Section 6 */
+.emboss-box {
+  box-sizing: border-box;
+  border: 1px solid rgba(120, 100, 75, 0.2);
+  box-shadow:
+    inset 2px 2px 5px rgba(120, 100, 75, 0.18),
+    inset -2px -2px 5px rgba(255, 255, 255, 0.9),
+    3px 3px 8px rgba(120, 100, 75, 0.12);
+}
+
+/* Desktop: Section 3 box */
+.wedding-day-section .section3-box {
+  display: block;
+  box-sizing: border-box;
+  width: 86%;
+  max-width: 760px;
+  margin-left: auto;
+  margin-right: auto;
+  padding: 32px 28px;
+}
+
+/* Desktop: Section 6 box */
+.rsvp form.section6-box {
+  display: block;
+  box-sizing: border-box;
+  width: 86%;
+  max-width: 760px;
+  margin-left: auto;
+  margin-right: auto;
+  padding: 32px 28px;
+}
+
+/* Mobile: adjust each box independently */
+@media (max-width: 600px) {
+  .wedding-day-section .section3-box {
+    width: 117%; /* Adjust Section 3 mobile width here */
+    max-width: none;
+    box-sizing: border-box;
+    margin-left: 0;
+    margin-right: 0;
+    position: relative;
+    left: 50%;
+    transform: translateX(-50%);
+    padding: 22px 16px;
+  }
+
+  .rsvp form.section6-box {
+    width: 115%; /* Adjust Section 6 mobile width here */
+    max-width: none;
+    box-sizing: border-box;
+    margin-left: 0;
+    margin-right: 0;
+    position: relative;
+    left: 50%;
+    transform: translateX(-50%);
+    padding: 22px 16px;
+  }
+}
+.music-toggle {
+  position: fixed;
+  right: 15px;
+  bottom: 20px;
+  z-index: 1000;
+  width: 45px;
+  height: 45px;
+  border: 0;
+  border-radius: 50%;
+  background: #34443a;
+  color: #fff;
+  font-size: 17px;
+  cursor: pointer;
+}
+
+@media (max-width: 600px) {
+  .music-toggle {
+    right: 7px;
+    bottom: 14px;
+    width: 38px;
+    height: 38px;
+  }
+}
+:root {
+  --all-text-color: hsl(0, 84%, 24%);
+}
+
+body,
+body * {
+  color: var(--all-text-color) !important;
+}
+
+input::placeholder,
+textarea::placeholder {
+  color: var(--all-text-color) !important;
+}
+#rsvpForm .button {
+  color: #ffffff !important;
+}
+#rsvpForm .button {
+  background-color: hsl(0, 84%, 24%) !important;
+}
+.music-toggle {
+   background-color: hsl(0, 84%, 24%) !important;
+  color: #ffffff !important;
+}
+/* Desktop: Venue and Address text */
+.wedding-day-section .wedding-day-info p {
+  font-size: 1rem;
+  line-height: 1.5;
+}
+
+/* Mobile: Venue and Address text */
+@media (max-width: 600px) {
+  .wedding-day-section .wedding-day-info p {
+    font-size: 0.80rem;
+  }
+}
+body {
+  background: var(--radial-edge);
+}
+
+body header,
+body section,
+body footer {
+  background: radial-gradient(
+    ellipse at center,
+    var(--radial-center) 0%,
+    var(--radial-edge) 100%
+  ) !important;
+}
+.wedding-day-section .rsvp-divider {
+  opacity: 0.7; /* Adjust this value */
+}
+/* Desktop countdown settings */
+.countdown-section {
+  padding: 56px 20px;
+  text-align: center;
+}
+
+.countdown-inner {
+  max-width: 760px;
+  margin: 0 auto;
+}
+
+.countdown-title {
+  margin: 0 0 24px;
+  font-family: Georgia, serif;
+  font-size: 1.4rem; /* Adjust desktop heading size */
+}
+
+.countdown-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 16px;
+  max-width: 620px;
+  margin: 0 auto;
+}
+
+.countdown-unit {
+  padding: 18px 10px;
+  border: 1px solid rgba(120, 100, 75, 0.25);
+  border-radius: 10px; /* Adjust the desktop corner roundness here */
+  background: rgba(255, 255, 255, 0.45);
+}
+
+.countdown-number {
+  display: block;
+  font-size: 2.4rem; /* Adjust desktop number size */
+  line-height: 1.2;
+}
+
+.countdown-label {
+  display: block;
+  font-size: 0.8rem; /* Adjust desktop label size */
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+}
+
+/* Mobile countdown settings */
+@media (max-width: 600px) {
+  .countdown-section {
+    padding: 36px 16px;
+  }
+
+  .countdown-title {
+    font-size: 1rem;
+    margin-bottom: 18px;
+  }
+
+  .countdown-grid {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 6px;
+  }
+
+  .countdown-unit {
+    min-width: 0;
+    padding: 10px 3px;
+    border-radius: 10px;
+  }
+
+  .countdown-number {
+    font-size: 1.25rem;
+  }
+
+  .countdown-label {
+    font-size: 0.58rem;
+    letter-spacing: 0.04em;
+  }
+}
+/* Desktop settings */
+.event-schedule {
+  padding: 56px 20px;
+  text-align: center;
+}
+
+.event-schedule-inner {
+  max-width: 760px;
+  margin: 0 auto;
+}
+
+.event-schedule-title {
+  margin: 0 0 24px;
+  font-size: 1.5rem; /* Desktop heading size */
+}
+
+.event-schedule-list {
+  position: relative;
+  max-width: 500px; /* Adjust overall timeline width */
+  margin: 0 auto;
+--timeline-shift: -16px;
+}
+
+.event-schedule-list::before {
+  content: "";
+  position: absolute;
+  top: 20px;
+  bottom: 20px;
+  left: 50%;
+  width: 1px;
+  background: #a58b6e;
+  transform: translateX(calc(-50% + var(--timeline-shift)));
+}
+
+.event-schedule-item {
+  position: relative;
+  display: grid;
+  grid-template-columns: 1fr 28px 1fr;
+  align-items: center;
+  min-height: 58px; /* Adjust space between events */
+}
+
+.event-schedule-time {
+  padding-right: 50px;
+  text-align: right;
+  font-size: 1rem; /* Desktop time size */
+}
+
+.event-schedule-dot {
+  z-index: 1;
+  justify-self: center;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: #a58b6e;
+transform: translateX(var(--timeline-shift));
+}
+
+.event-schedule-name {
+  padding-left: 10px;
+  text-align: left;
+  font-size: 1rem; /* Desktop event-name size */
+}
+
+/* Mobile settings */
+@media (max-width: 600px) {
+  .event-schedule {
+    padding: 36px 16px;
+  }
+
+  .event-schedule-title {
+    font-size: 1.07rem; /* Mobile heading size */
+    margin-bottom: 18px;
+  }
+
+  .event-schedule-list {
+    max-width: 360px; /* Adjust mobile timeline width */
+  --timeline-shift: -10px;
+}
+
+  .event-schedule-item {
+    grid-template-columns: 1fr 24px 1fr;
+    min-height: 52px; /* Mobile space between events */
+  }
+
+  .event-schedule-time,
+  .event-schedule-name {
+    font-size: 0.8rem; /* Mobile time and event-name size */
+  }
+}
+.event-schedule-rose {
+  position: absolute;
+  top: 0;
+  left: 50%;
+  z-index: 3;
+  font-size: 24px; /* Desktop rose size */
+  line-height: 1;
+  pointer-events: none;
+  transform: translateX(calc(-50% + var(--timeline-shift)));
+  transition: top 0.3s ease;
+  will-change: top;
+}
+
+@media (max-width: 600px) {
+  .event-schedule-rose {
+    font-size: 20px; /* Mobile rose size */
+  }
+}
+/* Event Schedule box: desktop settings */
+.event-schedule-box {
+  --schedule-box-width: min(86%, 770px);
+  --schedule-box-height: auto;
+  --schedule-box-min-height: 0px;
+  --schedule-box-background: rgba(255, 255, 255, 0.45);
+  --schedule-box-border: 1px solid rgba(120, 100, 75, 0.2);
+  --schedule-box-radius: 0px;
+  --schedule-box-shadow:
+    inset 2px 2px 5px rgba(120, 100, 75, 0.18),
+    inset -2px -2px 5px rgba(255, 255, 255, 0.9),
+    3px 3px 8px rgba(120, 100, 75, 0.12);
+  --schedule-box-padding: 32px 28px;
+  --schedule-box-shift-x: 0px;
+  --schedule-box-shift-y: 0px;
+
+  box-sizing: border-box;
+  width: var(--schedule-box-width);
+  height: var(--schedule-box-height);
+  min-height: var(--schedule-box-min-height);
+  margin: 0 auto;
+  padding: var(--schedule-box-padding);
+  background: var(--schedule-box-background);
+  border: var(--schedule-box-border);
+  border-radius: var(--schedule-box-radius);
+  box-shadow: var(--schedule-box-shadow);
+  transform: translate(
+    var(--schedule-box-shift-x),
+    var(--schedule-box-shift-y)
+  );
+}
+
+/* Event Schedule box: mobile settings */
+@media (max-width: 600px) {
+  .event-schedule-box {
+    --schedule-box-width: 100%;
+    --schedule-box-height: auto;
+    --schedule-box-min-height: 0px;
+    --schedule-box-padding: 22px 16px;
+    --schedule-box-radius: 0px;
+    --schedule-box-shift-x: 0px;
+    --schedule-box-shift-y: 0px;
+  }
+}
+.rsvp-confirmation {
+  margin-top: 24px;
+  text-align: center;
+}
+
+.rsvp-confirmation img {
+  display: block;
+  width: 200px;
+  max-width: 100%;
+  height: auto;
+  margin: 12px auto;
+}
+/* Desktop: RSVP field sizes */
+#rsvpForm input,
+#rsvpForm select,
+#rsvpForm textarea {
+  display: block;
+  width: 90%;       /* Adjust desktop width */
+  margin: 0 auto;
+  box-sizing: border-box;
+}
+
+#rsvpForm input,
+#rsvpForm select {
+  height: 40px;     /* Adjust desktop field height */
+  padding: 8px 7px;
+}
+
+#rsvpForm textarea {
+  height: 80px;     /* Adjust desktop note-box height */
+  min-height: 80px;
+  padding: 8px 10px;
+}
+
+/* Mobile: RSVP field sizes */
+@media (max-width: 600px) {
+  #rsvpForm input,
+  #rsvpForm select,
+  #rsvpForm textarea {
+    width: 95%;     /* Adjust mobile width */
+  }
+
+  #rsvpForm input,
+  #rsvpForm select {
+    height: 34px;   /* Adjust mobile field height */
+  }
+
+  #rsvpForm textarea {
+    height: 72px;   /* Adjust mobile note-box height */
+    min-height: 72px;
+  }
+}
+/* RSVP section: desktop controls */
+.rsvp {
+  --rsvp-button-text-size: 1rem;
+  --rsvp-label-size: 0.85rem;
+  --rsvp-field-text-size: 1rem;
+  --rsvp-status-text-size: 1rem;
+  --rsvp-confirmation-text-size: 1rem;
+  --rsvp-code-text-size: 1rem;
+  --rsvp-small-text-size: 0.75rem;
+
+  --rsvp-status-gap: 18px;
+  --rsvp-confirmation-gap: 24px;
+  --rsvp-qr-size: 220px;
+}
+
+/* Apply the individual desktop text sizes */
+#rsvpForm .button {
+  font-size: var(--rsvp-button-text-size);
+}
+
+#rsvpForm label {
+  font-size: var(--rsvp-label-size);
+}
+
+#rsvpForm input,
+#rsvpForm select,
+#rsvpForm textarea {
+  font-size: var(--rsvp-field-text-size);
+}
+
+#rsvpForm #status {
+  margin-top: var(--rsvp-status-gap);
+  font-size: var(--rsvp-status-text-size);
+}
+
+#rsvpConfirmation > p:first-child {
+  font-size: var(--rsvp-confirmation-text-size);
+}
+
+#rsvpConfirmation > p:last-child {
+  font-size: var(--rsvp-code-text-size);
+}
+
+#rsvpForm small {
+  font-size: var(--rsvp-small-text-size);
+}
+
+#rsvpQrImage {
+  display: block;
+  width: var(--rsvp-qr-size);
+  max-width: 100%;
+  height: auto;
+  margin: 12px auto;
+}
+
+.rsvp-confirmation {
+  margin-top: var(--rsvp-confirmation-gap);
+}
+
+/* RSVP section: independent mobile controls */
+@media (max-width: 600px) {
+  .rsvp {
+    --rsvp-button-text-size: 0.9rem;
+    --rsvp-label-size: 0.8rem;
+    --rsvp-field-text-size: 0.9rem;
+    --rsvp-status-text-size: 0.85rem;
+    --rsvp-confirmation-text-size: 0.85rem;
+    --rsvp-code-text-size: 0.85rem;
+    --rsvp-small-text-size: 0.7rem;
+
+    --rsvp-status-gap: 24px;
+    --rsvp-confirmation-gap: 20px;
+    --rsvp-qr-size: 160px;
+  }
+}
+</style>
+</head>
+<body>
+  <header>
+    <div class="hero">
+
+<img class="hero-image" src="11-removebg-preview.png" alt="Arabic calligraphy">
+<div class="bismillah-translation">
+  <span>IN THE NAME OF ALLAH</span>
+  <span>THE MOST GRACIOUS, THE MOST MERCIFUL</span>
+</div>
+<div class="rsvp-divider" aria-hidden="true"></div>      
+<p class="eyebrow">Together with our families</p>
+      <h1 id="names">Your Name <span>&amp;</span> Partner's Name</h1>
+<div class="names-divider" aria-hidden="true"></div>
+      <p></p>
+<img class="insha-image" src="insha-allah.png" alt="Insha Allah calligraphy">
+<p class="insha-words">Insha  Allah</p>
+      <div class="date" id="heroDate">Saturday · Month 00, 20XX</div><br>
+      
+    </div>
+  </header>
+
+  <main>
+<section class="day-arrived">
+  <p>THE DAY HAS ARRIVED</p>
+<section class="family-message">
+  <div class="family-message-inner">
+    <p class="eyebrow"></p>
+    <p class="family-message-text">
+      Together with their families, Nizam and Jinsha request the pleasure of your presence and prayers as they begin their beautiful journey together in the blessed bond of Nikah.
+    </p>
+  </div>
+</section>
+
+<section class="wedding-day-section">
+  <div class="wedding-day-box emboss-box section3-box">
+    <h2 class="wedding-day-title">THE WEDDING DAY</h2>
+<img class="wedding-day-image" src="wedding-day-image.png" alt="Wedding calligraphy">
+<div class="rsvp-divider" aria-hidden="true"></div>
+
+    <div class="date wedding-day-date">
+      <span class="date-line">SUNDAY</span>
+      <span class="date-line">
+  <span class="date-line-text"><span class="date-small">05</span> DECEMBER <span class="date-small">2026</span></span>
+</span>
+      <span class="date-line">11:30 AM</span>
+    </div>
+
+    <div class="wedding-day-info">
+      <p><strong>Venue:</strong> Rose Lounge</p>
+      <p><strong>Address:</strong> Near, Nooradi Bridge, Nooradi, Down Hill, Malappuram, Kodur, Keralam 676504</p>
+    </div>
+  </div>
+</section>
+<section class="countdown-section" aria-labelledby="countdown-title">
+  <div class="countdown-inner">
+    <h2 class="countdown-title" id="countdown-title">COUNTDOWN TO THE WEDDING</h2>
+
+    <div class="countdown-grid">
+      <div class="countdown-unit emboss-box">
+        <span class="countdown-number" id="countdown-days">--</span>
+        <span class="countdown-label">Days</span>
+      </div>
+      <div class="countdown-unit emboss-box">
+        <span class="countdown-number" id="countdown-hours">--</span>
+        <span class="countdown-label">Hours</span>
+      </div>
+      <div class="countdown-unit emboss-box">
+        <span class="countdown-number" id="countdown-minutes">--</span>
+        <span class="countdown-label">Minutes</span>
+      </div>
+      <div class="countdown-unit emboss-box">
+        <span class="countdown-number" id="countdown-seconds">--</span>
+        <span class="countdown-label">Seconds</span>
+      </div>
+    </div>
+  </div>
+</section>
+<section class="event-schedule" aria-labelledby="event-schedule-title">
+  <div class="event-schedule-box emboss-box">
+    <div class="event-schedule-inner">
+    <h2 class="event-schedule-title" id="event-schedule-title">EVENT SCHEDULE</h2>
+
+    <div class="event-schedule-list">
+<span class="event-schedule-rose" aria-hidden="true">🌹</span>
+      <div class="event-schedule-item">
+        <span class="event-schedule-time">5 PM</span>
+        <span class="event-schedule-dot" aria-hidden="true"></span>
+        <span class="event-schedule-name">Guest Arrival</span>
+      
+</div>
+
+      <div class="event-schedule-item">
+        <span class="event-schedule-time">6 PM</span>
+        <span class="event-schedule-dot" aria-hidden="true"></span>
+        <span class="event-schedule-name">Nikkah Ceremony</span>
+      </div>
+
+      <div class="event-schedule-item">
+        <span class="event-schedule-time">7 PM</span>
+        <span class="event-schedule-dot" aria-hidden="true"></span>
+        <span class="event-schedule-name">Photos with family and friends</span>
+      </div>
+
+      <div class="event-schedule-item">
+        <span class="event-schedule-time">8 PM</span>
+        <span class="event-schedule-dot" aria-hidden="true"></span>
+        <span class="event-schedule-name">Dinner</span>
+      </div>
+
+      <div class="event-schedule-item">
+        <span class="event-schedule-time">9 PM</span>
+        <span class="event-schedule-dot" aria-hidden="true"></span>
+        <span class="event-schedule-name">Dance</span>
+      </div>
+    </div>
+  </div>
+</section>
+<section class="map-section">
+  <div class="map-inner">
+    <h2 class="map-title">FIND THE VENUE</h2>
+
+    <div class="map-frame">
+      <iframe src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d3916.000284427443!2d76.06707847452029!3d11.038604954304088!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x3ba64abde95aae37%3A0xadc066a9caef38!2sRose%20Lounge!5e0!3m2!1sen!2sin!4v1793439208854!5m2!1sen!2sin" width="600" height="450" style="border:0;" allowfullscreen="" loading="lazy" referrerpolicy="strict-origin-when-cross-origin"></iframe>
+    </div>
+  </div>
+</section>
+<section class="join-us-section">
+  <div class="join-us-inner">
+    <h2 class="join-us-title">Will you join us?</h2><p class="join-us-message">Kindly let us know if you will be joining us.</p>
+    
+  </div>
+</section>
+    
+
+    <section class="rsvp" id="rsvp">
+      <form id="rsvpForm" class="emboss-box section6-box">
+        <div class="heading">
+        </div>
+        <div class="fields">
+          <div>
+            <label for="guestName">Your name *</label>
+            <input id="guestName" name="guestName" required>
+          </div>
+          <div>
+            <label for="phone">Phone number</label>
+            <input id="phone" name="phone" type="tel">
+          </div>
+          <div>
+            <label for="attendance">Will you attend? *</label>
+            <select id="attendance" name="attendance" required>
+              <option value="" disabled selected>Please choose</option>
+              <option>Joyfully accepts</option>
+              <option>Regretfully declines</option>
+            </select>
+          </div>
+          <div>
+            <label for="guestCount">Number attending</label>
+            <select id="guestCount" name="guestCount">
+              <option>1</option><option>2</option><option>3</option>
+              <option>4</option><option>5</option><option>6</option>
+            </select>
+          </div>
+          <div class="full">
+          </div>
+          <div class="full">
+            <label for="message">A note for the couple</label>
+            <textarea id="message" name="message"></textarea>
+          </div>
+        </div>
+        <div class="submit">
+          <button class="button" type="submit">Send my RSVP</button>
+          <p id="status" class="status" role="status"></p>
+          <small></small>
+        </div>
+<div id="rsvpConfirmation" class="rsvp-confirmation" hidden>
+  <p>Your RSVP is saved. Show this QR code at the venue entrance.</p>
+  <img id="rsvpQrImage" alt="Your unique wedding entry QR code">
+  <p>RSVP code: <strong id="rsvpCodeText"></strong></p>
+</div>
+      </form>
+    </section>
+<section class="closing-art-section">
+  <img
+    class="closing-art-image"
+    src="wedding-blessing.png"
+    alt="Wedding blessing in Arabic calligraphy"><p class="closing-art-text">
+  May Allah bless you both , and unite you in goodness.
+</p>
+</section>
+  </main>
+
+  <footer>With love, <span id="footerNames">Nizam &amp; Jinsha</span></footer>
+
+  <script>
+    // Edit these settings for your wedding.
+    const WEDDING = {
+      names: ["Nizam", "Jinsha"],
+      date: "Saturday, Month 00, 20XX",
+      shortDate: ["DECEMBER", "SUNDAY 5 · 11:30 AM", "2026"],
+      time: "Please arrive at 4:00 PM",
+      venue: "The Garden Venue",
+      address: "123 Celebration Road, Your City",
+      replyBy: "Month 00, 20XX",
+
+      // Add your deployed Google Apps Script URL here.
+      googleScriptUrl: "https://script.google.com/macros/s/AKfycbySvfIpsVyNYzOUSPZMOU57rjqK6v7xtt73LIlLgr51u5AEW34UIe8-6swlqKpqiiSb/exec",
+
+      // Country code + number, digits only. Example format: 919876543210
+      whatsappNumber: "+919747670046"
+    };
+
+    document.getElementById("names").innerHTML =
+      `${WEDDING.names[0]} <span>&amp;</span> ${WEDDING.names[1]}`;
+    document.getElementById("heroDate").innerHTML =
+  WEDDING.shortDate.map(line => `<span class="date-line">${line}</span>`).join("");
+    
+    document.getElementById("footerNames").textContent = WEDDING.names.join(" & ");
+    document.title = `Wedding RSVP | ${WEDDING.names.join(" & ")}`;
+
+    document.getElementById("rsvpForm").addEventListener("submit", async (event) => {
+      event.preventDefault();
+
+      if (WEDDING.googleScriptUrl.includes("PASTE_") ||
+          WEDDING.whatsappNumber.includes("REPLACE")) {
+        document.getElementById("status").textContent =
+          "The couple is still setting up this RSVP page. Please contact them directly.";
+        return;
+      }
+
+      const data = Object.fromEntries(new FormData(event.target).entries());data.rsvpCode =
+  window.crypto && crypto.randomUUID
+    ? crypto.randomUUID()
+    : `RSVP-${Date.now()}-${Math.random().toString(36).slice(2, 10)}`;
+      data.couple = WEDDING.names.join(" & ");
+      data.submittedAt = new Date().toISOString();
+
+      const text = [
+        `Wedding RSVP for ${data.couple}`,
+        `Name: ${data.guestName}`,
+        `Response: ${data.attendance}`,
+        `Guests: ${data.guestCount}`,
+        data.phone && `Phone: ${data.phone}`,
+        data.dietary && `Dietary needs: ${data.dietary}`,
+        data.message && `Note: ${data.message}`
+      ].filter(Boolean).join("\n");
+
+      // The guest must tap Send in WhatsApp; web pages cannot send it silently.
+      window.open(
+        `https://wa.me/${WEDDING.whatsappNumber}?text=${encodeURIComponent(text)}`,
+        "_blank"
+      );
+
+      try {
+        await fetch(WEDDING.googleScriptUrl, {
+          method: "POST",
+          mode: "no-cors",
+          headers: { "Content-Type": "text/plain;charset=utf-8" },
+          body: JSON.stringify(data)
+        });const qrImageUrl =
+  "https://api.qrserver.com/v1/create-qr-code/?size=220x220&data=" +
+  encodeURIComponent(data.rsvpCode);
+
+document.getElementById("rsvpQrImage").src = qrImageUrl;
+document.getElementById("rsvpCodeText").textContent = data.rsvpCode;
+document.getElementById("rsvpConfirmation").hidden = false;
+        document.getElementById("status").textContent =
+          "Thank you! Your RSVP was submitted. Please tap Send in WhatsApp to notify the couple there.";
+        event.target.reset();
+      } catch {
+        document.getElementById("status").textContent =
+          "Sorry, the RSVP could not be submitted. Please contact the couple.";
+      }
+    });
+  </script>
+<audio id="weddingMusic" src="wedding-song.mp3" autoplay loop></audio>
+
+<button
+  id="musicToggle"
+  class="music-toggle"
+  type="button"
+  aria-label="Play wedding music"
+  aria-pressed="false">
+  ▶
+</button>
+<script>
+  const music = document.getElementById("weddingMusic");
+  const musicButton = document.getElementById("musicToggle");
+
+  function updateMusicButton() {
+    const playing = !music.paused && !music.ended;
+    musicButton.textContent = playing ? "❚❚" : "▶";
+    musicButton.setAttribute(
+      "aria-label",
+      playing ? "Pause wedding music" : "Play wedding music"
+    );
+    musicButton.setAttribute("aria-pressed", String(playing));
+  }
+
+  music.addEventListener("play", updateMusicButton);
+  music.addEventListener("pause", updateMusicButton);
+
+  musicButton.addEventListener("click", async () => {
+    if (music.paused) {
+      try {
+        await music.play();
+      } catch {
+        updateMusicButton();
+      }
+    } else {
+      music.pause();
+    }
+  });
+
+  music.play().catch(updateMusicButton);
+  updateMusicButton();
+</script>
+<script>
+  const weddingTime = new Date("2026-12-05T11:30:00+05:30").getTime();
+
+  function updateWeddingCountdown() {
+    const remaining = weddingTime - Date.now();
+
+    if (remaining <= 0) {
+      document.getElementById("countdown-days").textContent = "0";
+      document.getElementById("countdown-hours").textContent = "0";
+      document.getElementById("countdown-minutes").textContent = "0";
+      document.getElementById("countdown-seconds").textContent = "0";
+      return;
+    }
+
+    document.getElementById("countdown-days").textContent =
+      Math.floor(remaining / (1000 * 60 * 60 * 24));
+    document.getElementById("countdown-hours").textContent =
+      Math.floor((remaining / (1000 * 60 * 60)) % 24);
+    document.getElementById("countdown-minutes").textContent =
+      Math.floor((remaining / (1000 * 60)) % 60);
+    document.getElementById("countdown-seconds").textContent =
+      Math.floor((remaining / 1000) % 60);
+  }
+
+  updateWeddingCountdown();
+  setInterval(updateWeddingCountdown, 1000);
+</script>
+<script>
+  const scheduleList = document.querySelector(".event-schedule-list");
+  const scheduleRows = document.querySelectorAll(".event-schedule-item");
+  const scheduleRose = document.querySelector(".event-schedule-rose");
+  let roseUpdateFrame = null;
+
+  function moveRoseToActiveEvent() {
+    roseUpdateFrame = null;
+
+    if (!scheduleList || !scheduleRose || scheduleRows.length === 0) return;
+
+    const listRect = scheduleList.getBoundingClientRect();
+    const screenTarget = window.innerHeight * 0.55;
+    let activeRow;
+
+    if (listRect.top > screenTarget) {
+      activeRow = scheduleRows[0];
+    } else if (listRect.bottom < screenTarget) {
+      activeRow = scheduleRows[scheduleRows.length - 1];
+    } else {
+      activeRow = scheduleRows[0];
+      let closestDistance = Infinity;
+
+      scheduleRows.forEach((row) => {
+        const dot = row.querySelector(".event-schedule-dot");
+        if (!dot) return;
+
+        const dotRect = dot.getBoundingClientRect();
+        const dotCenter = dotRect.top + dotRect.height / 2;
+        const distance = Math.abs(dotCenter - screenTarget);
+
+        if (distance < closestDistance) {
+          closestDistance = distance;
+          activeRow = row;
+        }
+      });
+    }
+
+    const activeDot = activeRow.querySelector(".event-schedule-dot");
+    if (!activeDot) return;
+
+    const dotRect = activeDot.getBoundingClientRect();
+    const roseHeight = scheduleRose.getBoundingClientRect().height;
+    const roseTop =
+      dotRect.top - listRect.top + (dotRect.height - roseHeight) / 2;
+
+    scheduleRose.style.top = `${roseTop}px`;
+  }
+
+  function requestRoseUpdate() {
+    if (roseUpdateFrame === null) {
+      roseUpdateFrame = requestAnimationFrame(moveRoseToActiveEvent);
+    }
+  }
+
+  window.addEventListener("scroll", requestRoseUpdate, { passive: true });
+  window.addEventListener("resize", requestRoseUpdate);
+  moveRoseToActiveEvent();
+</script>
+</body>
+</html>
