@@ -134,10 +134,19 @@
       $("scanMsg").textContent = "Scanner could not load. Use the manual code box below.";
       return;
     }
-    scanner = new Html5Qrcode("reader");
+        scanner = new Html5Qrcode("reader", {
+      formatsToSupport: [Html5QrcodeSupportedFormats.QR_CODE],
+      experimentalFeatures: { useBarCodeDetectorIfSupported: true }
+    });
     scanner.start(
       { facingMode: "environment" },
-      { fps: 10, qrbox: { width: 240, height: 240 } },
+      {
+        fps: 10,
+        qrbox: (w, h) => {
+          const size = Math.floor(Math.min(w, h) * 0.8);
+          return { width: size, height: size };
+        }
+      },
       onScanSuccess,
       () => {}
     ).catch(() => {
